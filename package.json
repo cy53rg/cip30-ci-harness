@@ -1,0 +1,31 @@
+{
+  "name": "cip30-ci-harness",
+  "version": "0.1.0",
+  "description": "Reusable CIP-30 Cardano wallet simulator, Playwright init-script bridge, declarative scenario fixtures, and example dApp for headless browser CI.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:ci-twice": "node --test tests/*.test.mjs && node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "cardano",
+    "cip-30",
+    "wallet-simulator",
+    "playwright",
+    "ci",
+    "dapp-testing"
+  ],
+  "author": "MeshFrontLab",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
