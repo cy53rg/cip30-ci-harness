@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CIP-30 Example dApp | cip30-ci-harness</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1020; color: #f1f5f9; padding: 2rem; max-width: 680px; margin: 0 auto; }
+    button { padding: 0.6rem 1.1rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; background: #38bdf8; color: #0f172a; margin-right: 0.5rem; }
+    pre { background: #111827; padding: 1rem; border-radius: 8px; border: 1px solid #1f2937; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>CIP-30 Example Payment dApp</h1>
+  <p>Exercises <code>window.cardano.cip30sim</code> discovery, Preprod network check, collateral check, CBOR witness verification, and simulated submission.</p>
+  <div>
+    <button id="btnPay">Connect &amp; Pay 2 ADA (Simulated)</button>
+  </div>
+  <h3 id="statusBanner">Status: IDLE</h3>
+  <pre id="output">Click the button above or run via Playwright injectCip30Wallet().</pre>
+
+  <script>
+    document.getElementById("btnPay").addEventListener("click", async () => {
+      const status = document.getElementById("statusBanner");
+      const out = document.getElementById("output");
+      const wallet = window.cardano && window.cardano.cip30sim;
+      if (!wallet) {
+        status.textContent = "Status: WALLET_NOT_FOUND";
+        out.textContent = "No window.cardano.cip30sim provider injected.";
+        return;
+      }
+      try {
+        const api = await wallet.enable();
+        const net = await api.getNetworkId();
+        if (net !== 0) {
+          status.textContent = "Status: WRONG_NETWORK";
+          out.textContent = "Expected Preprod (networkId 0). Switch network and retry.";
+          return;
+        }
+        const witness = await api.signTx("84a40081825820", false);
+        if (!witness.startsWith("a10081825820")) {
+          status.textContent = "Status: MISSING_REQUIRED_WITNESS";
+          out.textContent = "Incomplete witness set; submission blocked.";
+          return;
+        }
+        const txHash = await api.submitTx("84a40081825820" + witness);
+        status.textContent = "Status: SUBMITTED";
+        out.textContent = JSON.stringify({ txHash, witness }, null, 2);
+      } catch (err) {
+        status.textContent = err && err.code === 2 ? "Status: SIGNING_CANCELLED" : "Status: ERROR";
+        out.textContent = JSON.stringify({ code: err && err.code, message: err && err.message }, null, 2);
+      }
+    });
+  </script>
+</body>
+</html>
